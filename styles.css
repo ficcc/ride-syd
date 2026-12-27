@@ -3,8 +3,6 @@
    each stop. With them (html.js) the line becomes a road, and a bus drives it. */
 
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-400.ttf) format("truetype"); }
-@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-600.ttf) format("truetype"); }
-@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 700; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-700.ttf) format("truetype"); }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 800; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-800.ttf) format("truetype"); }
 
 :root {
@@ -107,6 +105,8 @@ h1, h2 { font-weight: 800; text-wrap: balance; }
 h1 { font-size: clamp(2.25rem, 4.4vw, 3.625rem); line-height: 1.05; }
 h2 { font-size: clamp(1.6875rem, 3vw, 2.375rem); line-height: 1.15; }
 p, dd, figcaption { max-width: 32em; }
+
+b { font-weight: 800; }
 
 a { color: inherit; text-underline-offset: 0.15em; }
 a:hover { text-decoration-thickness: 0.15em; }
@@ -221,7 +221,6 @@ main { position: relative; }
 .js h1 .flap i.gap { background: none; }
 .js h1 .flap i.gap::after { content: none; }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.flap b { font-weight: 800; }
 .flap i.turning b { animation: turn 0.11s ease-in; }
 @keyframes turn { to { transform: scaleY(0.05); } }
 
@@ -400,7 +399,7 @@ dialog :focus-visible { outline-color: #FFFFFF; }
   color: #FFFFFF;
   font-size: 1.125rem;
 }
-.route-tag { padding: 0.1em 0.5em; border-radius: 6px; font-weight: 800; }
+.route-tag { font-size: 1.1875rem; padding: 0.1em 0.5em; border-radius: 6px; font-weight: 800; }
 .driving #tools { display: grid; position: relative; gap: 8px; justify-items: center; pointer-events: none; }
 .driving #stage .credit { position: relative; right: auto; bottom: auto; order: 1; align-self: end; }
 .kinds, .moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -444,6 +443,7 @@ footer p { max-width: 72.5rem; }
 @media (max-width: 47.5em) {
   :root { --edge: 16px; --indent: 44px; --centre: 15px; --thick: 8px; --ring: 30px; --ring-edge: 6px; }
 
+  .view { background-image: url(assets/glide-day-phone.jpg); }
   #pause { top: 10px; right: 10px; }
   .stop { padding-bottom: 4rem; }
   .route > .stop:first-of-type { padding-top: 48px; }
@@ -476,6 +476,10 @@ footer p { max-width: 72.5rem; }
 
   #credits { padding-block: 4rem 2.5rem; }
   #credits dl > div { grid-template-columns: 1fr; padding-inline: 1rem; }
+}
+
+@media (max-width: 47.5em) and (prefers-color-scheme: dark) {
+  .view { background-image: url(assets/glide-night-phone.jpg); }
 }
 
 /* A phone held sideways: the film and the board side by side, with the demo button in view. */

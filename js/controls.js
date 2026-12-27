@@ -73,10 +73,9 @@ export function giveBack() {
   if (box.top < 0 || box.bottom > innerHeight) hand.jump(hand.top + room());
 }
 city.lost = () => {
-  if (!city.driving) return;
   giveBack();
-  // The button that started it is about to go.
-  document.querySelector('.card a').focus({ preventScroll: true });
+  // The button that starts it is about to go.
+  if (document.activeElement === $('take')) document.querySelector('.card a').focus({ preventScroll: true });
 };
 root.classList.add('controls');
 
