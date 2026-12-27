@@ -1,7 +1,261 @@
+/* The RideSyd app's own look: its colours, its lettering, 2 px frames, 8 px
+   corners, no shadows, and nothing that moves by itself. */
+
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-400.ttf) format("truetype"); }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-600.ttf) format("truetype"); }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 700; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-700.ttf) format("truetype"); }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 800; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-800.ttf) format("truetype"); }
 
-body { font: 400 1.1875rem/1.45 "Atkinson Hyperlegible Next", sans-serif; font-variant-numeric: tabular-nums; }
-main img, video { display: block; width: 100%; height: auto; }
+:root {
+  color-scheme: light dark;
+  --ground: #E9ECEF;
+  --raised: #FFFFFF;
+  --ink: #121417;
+  --line: #121417;
+  --on-ink: #FFFFFF;
+  --muted: #3D434A;
+  --frame: #121417;
+  --rule: #6B737C;
+  --board: #121417;
+  --board-ink: #FFFFFF;
+  --board-muted: #C9CED4;
+
+  /* The line and its rings, measured from the left edge of the column. */
+  --edge: 24px;
+  --indent: 84px;
+  --centre: 28px;
+  --thick: 10px;
+  --ring: 40px;
+  --ring-edge: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0B0C0E;
+    --raised: #17191C;
+    --ink: #F2F4F6;
+    --line: #F2F4F6;
+    --on-ink: #121417;
+    --muted: #B9C0C8;
+    --frame: #9AA2AB;
+    --board: #1E2125;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ground: #FFFFFF;
+    --ink: #000000;
+    --line: #000000;
+    --muted: #000000;
+    --frame: #000000;
+    --rule: #000000;
+    --board: #000000;
+    --board-muted: #FFFFFF;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --ground: #000000;
+    --raised: #000000;
+    --ink: #FFFFFF;
+    --line: #FFFFFF;
+    --on-ink: #000000;
+    --muted: #FFFFFF;
+    --frame: #FFFFFF;
+    --rule: #FFFFFF;
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.1875rem/1.45 "Atkinson Hyperlegible Next", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+h1, h2, p, dl, dd, figure { margin: 0; }
+h1, h2 { font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(2.25rem, 4.4vw, 3.625rem); line-height: 1.05; }
+h2 { font-size: clamp(1.6875rem, 3vw, 2.375rem); line-height: 1.15; }
+p, dd, figcaption { max-width: 32em; }
+
+a { color: inherit; text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 0.15em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: 100%; max-width: 72.5rem; margin-inline: auto; padding-inline: var(--edge); }
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(3.5rem, 48px);
+  padding: 0.25rem 1.25rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.button:hover { text-decoration: underline; text-decoration-thickness: 0.125em; }
+.button:focus-visible { border-radius: 8px; }
+.button.main { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.75rem; }
+
+/* Header */
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 1rem; }
+.top img { border-radius: 8px; }
+.top .name { flex: 1; font-size: 1.5rem; font-weight: 800; }
+.top .button { min-height: 48px; }
+
+/* The map */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(78vh, 52rem);
+  border-block: 2px solid var(--frame);
+}
+.hero picture { position: absolute; inset: 0; }
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; }
+
+.board {
+  position: relative;
+  max-width: 37.5rem;
+  margin-block: 2rem 56px;
+  padding: 2rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--board);
+  color: var(--board-ink);
+}
+/* The start of the line, from the panel to the foot of the map. */
+.board::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--centre) - var(--thick) / 2 - 2px);
+  height: 60px;
+  border-left: var(--thick) solid var(--line);
+}
+.board .lead { margin-top: 1.125rem; font-size: clamp(1.1875rem, 1.8vw, 1.4375rem); }
+.board .note { margin-top: 0.875rem; color: var(--board-muted); font-size: 1rem; }
+.board .button { border-color: var(--board-muted); background: transparent; color: var(--board-ink); }
+.board .button.main { border-color: var(--board-ink); background: var(--board-ink); color: var(--board); }
+.board :focus-visible { outline-color: var(--board-ink); }
+
+.credit { font-size: 1rem; }
+.hero .credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+/* The line and its stops */
+
+.line { padding-left: var(--indent); }
+.stop { position: relative; padding-bottom: 6rem; }
+.stop:first-child { padding-top: 72px; }
+.stop:last-child { padding-bottom: 0; }
+.stop::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: calc(var(--centre) - var(--ring) / 2 - var(--indent));
+  width: var(--ring);
+  height: var(--ring);
+  border: var(--ring-edge) solid var(--line);
+  border-radius: 50%;
+  background: var(--raised);
+}
+.stop:first-child::before { top: 74px; }
+.stop:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--centre) - var(--thick) / 2 - var(--indent));
+  height: 100%;
+  border-left: var(--thick) solid var(--line);
+}
+/* Not open yet: a dashed way there, and a dashed ring. */
+.stop:has(+ .building)::after { border-left-style: dashed; }
+.stop.building::before { border-style: dashed; border-width: 5px; }
+
+.stop p { margin-top: 0.625rem; color: var(--muted); font-size: 1.25rem; }
+.two { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2.75rem; align-items: start; }
+
+.shot picture { display: block; overflow: hidden; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
+.shot img { display: block; width: 100%; height: auto; }
+figcaption, .stop figcaption p { margin-top: 0.5rem; color: var(--muted); font-size: 1rem; }
+
+#video { margin-top: 1.5rem; }
+video { display: block; width: 100%; height: auto; border: 2px solid var(--frame); border-radius: 8px; background: var(--board); }
+
+.stop .modes { display: flex; flex-wrap: wrap; gap: 8px; max-width: none; margin-top: 1.5rem; }
+.modes span { padding: 0.25rem 0.75rem; border: 2px solid transparent; border-radius: 6px; background-clip: border-box; font-weight: 800; }
+.modes .train { background-color: #F6891F; color: #121417; }
+.modes .metro { background-color: #168388; color: #FFFFFF; }
+.modes .lightrail { background-color: #EE343F; color: #FFFFFF; }
+.modes .bus { background-color: #00B5EF; color: #121417; }
+.modes .ferry { background-color: #5AB031; color: #121417; }
+
+/* Credits */
+
+#credits { padding-block: 6rem 4rem; }
+#credits dl { margin-block: 1.25rem; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
+#credits dl > div { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 4px 24px; padding: 0.875rem 1.25rem; }
+#credits dl > div + div { border-top: 2px solid var(--rule); }
+dt { font-weight: 800; }
+dd { min-width: 0; overflow-wrap: anywhere; }
+
+footer { padding-block: 1.5rem 3rem; border-top: 2px solid var(--frame); color: var(--muted); font-size: 1rem; }
+footer p { max-width: 72.5rem; }
+
+/* Phones, and larger text on small screens */
+
+@media (max-width: 47.5em) {
+  :root { --edge: 16px; --indent: 44px; --centre: 15px; --thick: 8px; --ring: 30px; --ring-edge: 6px; }
+
+  .hero { display: block; min-height: 0; border-bottom: 0; }
+  .hero picture { position: static; }
+  .hero img { height: 300px; object-position: 50% 45%; }
+  .hero .wrap { padding: 0; }
+  .hero .credit { top: 8px; bottom: auto; }
+  .board { max-width: none; margin: 0; padding: 1.5rem var(--edge); border-width: 2px 0 0; border-radius: 0; }
+  .board::after { left: calc(var(--edge) + var(--centre) - var(--thick) / 2); height: 0; }
+
+  .stop { padding-bottom: 4rem; }
+  .stop:first-child { padding-top: 48px; }
+  .stop:first-child::before { top: 50px; }
+  .two { grid-template-columns: 1fr; gap: 1.25rem; }
+  #credits { padding-block: 4rem 2.5rem; }
+  #credits dl > div { grid-template-columns: 1fr; padding-inline: 1rem; }
+}
+
+/* A phone held sideways: keep the demo button on the first screen. */
+@media (max-height: 30em) and (min-width: 47.5em) {
+  .top { padding-block: 0.5rem; }
+  .board { margin-top: 1rem; padding: 1rem 1.25rem; }
+  h1 { font-size: 2rem; }
+  .board .lead { margin-top: 0.5rem; }
+  .board .actions { margin-top: 0.875rem; }
+}
