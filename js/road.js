@@ -56,6 +56,8 @@ export const hand = {
 let points = []; // x, y, x, y... every STEP px along the road.
 let table = [];
 let shape = '';
+let marks; // Scroll positions down the page that mean the same place at any width.
+let lastWidth = 0;
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const mix = (from, to, share) => from + (to - from) * share;
@@ -146,6 +148,19 @@ function draw() {
     dash: { ...dash, at: (total - place.stageHeight / 2) % (dash.on + dash.off) },
     speed: (last.s - before.s) / (last.y - before.y - before.wait),
   });
+  keepPlace(width);
+}
+
+/** Turning a phone changes how long the page is: this keeps the visitor at the same part of it. */
+function keepPlace(width) {
+  const old = marks;
+  marks = [...table.flatMap(({ y, wait }) => [Math.max(0, y - wait), y + wait]), hand.top + ride.offsetHeight - stage.offsetHeight, root.scrollHeight - innerHeight];
+  if (old && width !== lastWidth) {
+    const next = Math.max(1, old.findIndex((mark) => mark >= hand.soft));
+    const share = clamp((hand.soft - old[next - 1]) / Math.max(1, old[next] - old[next - 1]), 0, 1);
+    hand.jump(mix(marks[next - 1], marks[next], share));
+  }
+  lastWidth = width;
 }
 
 function pointAt(s) {
@@ -202,7 +217,8 @@ function drive(now) {
   body.style.backgroundPosition = `${((frame % 8) / 7) * 100}% ${(Math.floor(frame / 8) / 7) * 100}%`;
   beam.style.transform = `rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`;
   beam.style.opacity = leaving ? clamp((1 - along) * 4, 0, 1) : 1;
-  bus.style.zIndex = leaving && !calm ? 3 : '';
+  // Over the city as it arrives. Where a picture stands in, it goes under that, with its road.
+  bus.style.zIndex = leaving && root.classList.contains('ride') ? 3 : '';
   hand.over = !calm && hand.cityReady && hand.soft >= hand.top - 0.5;
   bus.style.visibility = hand.over ? 'hidden' : '';
   tell(s);

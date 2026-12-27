@@ -12,7 +12,7 @@ const stage = $('stage');
 const DEGREE = Math.PI / 180;
 
 stage.insertAdjacentHTML('afterbegin', `
-  <canvas id="land"></canvas><canvas id="labels" aria-hidden="true"></canvas>
+  <canvas id="land" role="img" aria-label="A toy model of Sydney, with trains, metro, light rail, buses and ferries moving through it. With the controls, arrow keys spin and tilt it, plus and minus zoom, and Escape goes back to the page."></canvas><canvas id="labels" aria-hidden="true"></canvas>
   <p class="note">Getting the city ready</p>
   <p class="next sign" aria-hidden="true"><span class="tag">333</span> <span class="flap"></span></p>
   <button class="button small" id="hold">Pause</button>`);
@@ -31,6 +31,7 @@ const QUAY = 10040;
 const HARBOUR = { x: 150, z: -350, az: -12 * DEGREE };
 const BUS_LENGTH = 12; // Metres.
 const TOY = 2.9; // Vehicles are drawn this many times larger than life.
+const OUTLINE = 0.21; // Metres: the bus's dark edge in the page's picture.
 const NARROW = 0.4 * DEGREE; // The lens at the join: so long that the city is as flat as the page.
 
 const COLOURS = { train: '#F6891F', metro: '#168388', lr: '#EE343F', bus: '#00B5EF', ferry: '#5AB031' };
@@ -288,7 +289,8 @@ async function start() {
         ? Math.sin(clock * 3 + v.from) * 0.18
         : Math.abs(Math.sin(v.hop * 9)) * v.hop * 3 + Math.abs(Math.sin(clock * 11)) * 0.1 * moving;
       const px = scaleAt(distance) * grow;
-      v.outline.value = Math.min((v === followed ? 4 : 2.8) / px, 0.55);
+      const outline = Math.min((v === followed ? 4 : 2.8) / px, 0.55);
+      v.outline.value = isStar ? mix(OUTLINE, outline, open) : outline;
 
       const spot = onScreen(x, H * 0.55 * grow, z);
       if (!spot.seen) continue;

@@ -195,7 +195,8 @@ land.addEventListener('contextmenu', (event) => { if (city.driving) event.preven
 land.addEventListener('wheel', (event) => {
   if (!city.driving) return;
   event.preventDefault();
-  zoom(Math.exp(event.deltaY * 0.0012));
+  // Browsers report a pinch on a trackpad as a small turn of the wheel with Ctrl held.
+  zoom(Math.exp(event.ctrlKey ? clamp(event.deltaY, -25, 25) * 0.01 : event.deltaY * 0.0012));
 }, { passive: false });
 
 // Keyboard
