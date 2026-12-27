@@ -378,6 +378,39 @@ dialog :focus-visible { outline-color: #FFFFFF; }
 
 /* Credits */
 
+/* Taking the controls: the city fills the screen. */
+#tools, #who { display: none; }
+.driving { overflow: hidden; overscroll-behavior: none; }
+.driving #stage { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; position: fixed; inset: 0; z-index: 50; height: 100dvh; padding: 8px; border: 0; }
+.driving #land { touch-action: none; cursor: grab; }
+.driving #land.over { cursor: pointer; }
+.driving #stage .next, .driving .card { display: none; }
+.driving #who {
+  display: block;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: max-content;
+  max-width: calc(100% - 136px);
+  margin: 0;
+  padding: 10px 16px;
+  border: 2px solid #9AA2AB;
+  border-radius: 8px;
+  background: #121417;
+  color: #FFFFFF;
+  font-size: 1.125rem;
+}
+.route-tag { padding: 0.1em 0.5em; border-radius: 6px; font-weight: 800; }
+.driving #tools { display: grid; position: relative; gap: 8px; justify-items: center; pointer-events: none; }
+.driving #stage .credit { position: relative; right: auto; bottom: auto; order: 1; align-self: end; }
+.kinds, .moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#tools button { pointer-events: auto; }
+.kinds button { min-width: 48px; min-height: 48px; padding: 0 0.875rem; border: 2px solid #FFFFFF; border-radius: 6px; font-size: 1.1875rem; font-weight: 800; }
+.kinds [aria-pressed="false"] { background: #3A4048; color: #C9CED4; text-decoration: line-through; }
+#tools svg { display: block; }
+#tools .main { border-color: #FFFFFF; background: #121417; color: #FFFFFF; }
+.driving #stage :focus-visible { outline: 3px solid #FFFFFF; outline-offset: 0; border-color: #121417; }
+
 #credits { position: relative; max-width: 72.5rem; margin-inline: auto; padding: 6rem var(--edge) 4rem; }
 #credits dl { margin-block: 1.25rem; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
 #credits dl > div { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 4px 24px; padding: 0.875rem 1.25rem; }
@@ -436,6 +469,10 @@ footer p { max-width: 72.5rem; }
   #hold { top: 10px; right: 10px; }
   .js .card { bottom: 84px; left: 16px; padding: 1rem; }
   .js .card h2 { font-size: 1.5rem; }
+  .driving #who { top: 10px; left: 10px; max-width: calc(100% - 112px); padding: 8px 12px; font-size: 1rem; }
+  .driving #tools { gap: 6px; }
+  .kinds, .moves { gap: 6px; }
+  .kinds button { padding: 0 0.625rem; }
 
   #credits { padding-block: 4rem 2.5rem; }
   #credits dl > div { grid-template-columns: 1fr; padding-inline: 1rem; }
@@ -456,6 +493,7 @@ footer p { max-width: 72.5rem; }
   .board .lead { margin-top: 0.5rem; font-size: 1rem; line-height: 1.35; }
   .board .actions { margin-top: 0.625rem; }
   .board .button { min-height: 48px; }
+  #stage .next { left: 49%; transform: none; }
   .js .card { bottom: 24px; left: 16px; width: 46%; padding: 1rem; }
   .js .card h2 { font-size: 1.375rem; }
   .js .card p { font-size: 1rem; }
