@@ -485,7 +485,7 @@ footer p { max-width: 72.5rem; }
   #stage .next .tag { display: none; }
   #stage .next i { width: 0.8em; }
   #hold { top: 10px; right: 10px; }
-  .js .card { margin-bottom: 84px; margin-left: 16px; padding: 1rem; }
+  .js .card { margin-bottom: calc(100lvh - 100svh + 84px); margin-left: 16px; padding: 1rem; }
   .js .card h2 { font-size: 1.5rem; }
   .driving #stage { padding: 10px 8px 8px; }
   .driving #who { padding: 8px 12px; font-size: 1rem; }
