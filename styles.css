@@ -218,8 +218,9 @@ main { position: relative; }
   font-style: normal;
 }
 .flap i::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(1px, 0.03em); background: #0B0C0E66; }
-.flap i.gap { background: none; }
-.flap i.gap::after { content: none; }
+.js h1 .flap i.gap { background: none; }
+.js h1 .flap i.gap::after { content: none; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .flap b { font-weight: 800; }
 .flap i.turning b { animation: turn 0.11s ease-in; }
 @keyframes turn { to { transform: scaleY(0.05); } }
