@@ -209,6 +209,7 @@ function drive(now) {
 }
 
 draw();
+root.dataset.road = 'drawn'; // The page's first script waits for this.
 new ResizeObserver(draw).observe(main);
 addEventListener('resize', draw);
 document.fonts.ready.then(() => {

@@ -72,7 +72,13 @@ export function giveBack() {
   const box = take.getBoundingClientRect();
   if (box.top < 0 || box.bottom > innerHeight) hand.jump(hand.top + room());
 }
-city.lost = giveBack;
+city.lost = () => {
+  if (!city.driving) return;
+  giveBack();
+  // The button that started it is about to go.
+  document.querySelector('.card a').focus({ preventScroll: true });
+};
+root.classList.add('controls');
 
 function say() {
   if (!city.follow) {

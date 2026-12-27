@@ -22,7 +22,12 @@
 <meta property="og:image:alt" content="RideSyd's live map of Sydney Harbour, with the words: Know when yours leaves">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.className = 'js';</script>
+<script>
+  // If the road has not been drawn 4 seconds after loading, the plain page comes back.
+  const page = document.documentElement;
+  page.className = 'js';
+  addEventListener('load', () => setTimeout(() => page.dataset.road || (page.className = ''), 4000));
+</script>
 <script type="module" src="js/start.js"></script>
 <script type="module" src="js/road.js"></script>
 <script type="module" src="js/city.js"></script>

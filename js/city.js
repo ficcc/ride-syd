@@ -218,7 +218,7 @@ async function start() {
   function aimForDriver(seconds) {
     const { view, aim, follow } = city;
     if (follow) [aim.x, aim.z] = city.place(follow);
-    const share = 1 - Math.exp(-seconds * 5);
+    const share = calm ? 1 : 1 - Math.exp(-seconds * 5);
     for (const name of ['x', 'z', 'az', 'el', 'd', 'lens']) view[name] = mix(view[name], aim[name], share);
     if (follow && Math.hypot(view.x - aim.x, view.z - aim.z) < 60) Object.assign(view, { x: aim.x, z: aim.z });
     look(view);
@@ -361,7 +361,7 @@ async function start() {
     else aimForRide(now);
 
     const want = city.wish ?? (city.driving ? city.night : dark.matches ? 1 : ease((now.s - 8000) / 1400));
-    city.night = city.driving ? mix(city.night, want, 1 - Math.exp(-seconds * 4)) : want;
+    city.night = city.driving ? mix(city.night, want, calm ? 1 : 1 - Math.exp(-seconds * 4)) : want;
     const colour = city.driving ? 1 : now.colour;
     renderer.setClearColor(world.colour(city.night, colour), 1);
     const [x, z] = city.place(star);

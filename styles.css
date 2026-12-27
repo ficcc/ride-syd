@@ -138,7 +138,7 @@ a:hover { text-decoration-thickness: 0.15em; }
 .button.small { min-height: 48px; min-width: 48px; justify-content: center; padding-inline: 0.875rem; font-size: 1rem; }
 button { font-family: inherit; cursor: pointer; }
 /* Things only scripts can do. */
-html:not(.js) :is(#loop, #pause, .start, .sign), html:not(.city) .can { display: none; }
+html:not(.js) :is(#loop, #pause, .start, .sign), html:not(.city.controls) .can { display: none; }
 
 /* Header */
 
