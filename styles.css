@@ -1,0 +1,7 @@
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-400.ttf) format("truetype"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-600.ttf) format("truetype"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 700; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-700.ttf) format("truetype"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 800; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-800.ttf) format("truetype"); }
+
+body { font: 400 1.1875rem/1.45 "Atkinson Hyperlegible Next", sans-serif; font-variant-numeric: tabular-nums; }
+main img, video { display: block; width: 100%; height: auto; }
