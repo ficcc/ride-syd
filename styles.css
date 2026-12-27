@@ -225,6 +225,8 @@ main { position: relative; }
 .flap i.turning b { animation: turn 0.11s ease-in; }
 @keyframes turn { to { transform: scaleY(0.05); } }
 
+.sign .flap i { width: 0.92em; } /* Wide enough for the m in min. */
+
 .tag { padding: 0.1em 0.5em; border-radius: 6px; background: #00B5EF; color: #121417; font-weight: 800; }
 .sign {
   display: inline-flex;
@@ -316,6 +318,7 @@ dialog :focus-visible { outline-color: #FFFFFF; }
 #road .plan { stroke: var(--ink); }
 #road .bare { stroke: var(--ground); }
 #road text { fill: var(--dash); stroke: var(--tar); stroke-width: 12px; paint-order: stroke; font: 800 16px "Atkinson Hyperlegible Next", sans-serif; text-anchor: middle; }
+.ruler { position: absolute; width: 0; height: 100svh; visibility: hidden; }
 #bus { position: absolute; top: 0; left: 0; will-change: transform; }
 #bus .body { position: absolute; width: var(--bus); height: var(--bus); left: calc(var(--bus) / -2); top: calc(var(--bus) / -2); background: url(assets/bus-turn.webp) 0 0 / 800% 800%; }
 #bus .tag { position: absolute; left: 0; top: calc(var(--bus) * -0.5); transform: translateX(-50%); border: 2px solid #FFFFFF; border-radius: 99px; font-size: 1.0625rem; line-height: 1.35; }
@@ -328,7 +331,7 @@ dialog :focus-visible { outline-color: #FFFFFF; }
 .js .route > .stop { max-width: none; padding: 0 0 350px; }
 .js .route > .stop:nth-of-type(odd) { padding-right: 190px; }
 .js .route > .stop:nth-of-type(even) { padding-left: 190px; }
-.js .building { padding: 250px var(--edge) 0 calc(var(--edge) + 190px); min-height: 480px; }
+.js #ride + .stop { padding: 250px var(--edge) 0 calc(var(--edge) + 190px); min-height: 480px; }
 
 /* What a stop does as the bus arrives. */
 .js .shot picture { transform: translateY(36px) scale(0.94); transition: transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1); }
@@ -342,7 +345,7 @@ dialog :focus-visible { outline-color: #FFFFFF; }
 .js #stage img { height: 100%; object-fit: cover; }
 .js .card {
   position: absolute;
-  z-index: 1;
+  z-index: 4; /* Over the page's bus, which waits here while the city loads. */
   bottom: calc(50svh - 9rem);
   left: clamp(16px, 5vw, 72px);
   width: min(27rem, 100% - 32px);
@@ -373,7 +376,7 @@ footer p { max-width: 72.5rem; }
   .js .route { padding-top: 400px; }
   .js .route > .stop:nth-of-type(odd) { padding-right: 150px; }
   .js .route > .stop:nth-of-type(even) { padding-left: 150px; }
-  .js .building { padding-left: calc(var(--edge) + 150px); }
+  .js #ride + .stop { padding-left: calc(var(--edge) + 150px); }
   .start { left: calc(var(--edge) + 126px); }
   .two { gap: 1.75rem; }
 }
@@ -406,7 +409,7 @@ footer p { max-width: 72.5rem; }
   .start { top: 28px; left: 78px; right: 16px; }
   .js .route > .stop:nth-of-type(n) { padding: 0 0 110px 62px; }
   .js .route > .stop:last-child { padding-bottom: 230px; }
-  .js .building { min-height: 0; padding: 190px var(--edge) 0 78px; }
+  .js #ride + .stop { min-height: 0; padding: 190px var(--edge) 0 78px; }
   #bus .body { background-image: url(assets/bus-turn-phone.webp); }
   #bus .tag { display: none; }
   .js .card { bottom: 84px; left: 16px; padding: 1rem; }

@@ -69,7 +69,7 @@ full.addEventListener('close', () => {
 
 // The letters
 
-const LETTERS = 'abcdefghijklmnoprstuvwyBCJKMQST0123456789';
+const LETTERS = 'abcdefghijklnoprstuvwyBCJKQST0123456789';
 const FLIP = 58;
 const latest = new WeakMap();
 
