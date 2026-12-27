@@ -1,5 +1,6 @@
 /* The RideSyd app's own look: its colours, its lettering, 2 px frames, 8 px
-   corners, no shadows, and nothing that moves by itself. */
+   corners, no shadows. The page is whole without scripts: a line with a ring at
+   each stop. With them (html.js) the line becomes a road, and a bus drives it. */
 
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-400.ttf) format("truetype"); }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-display: swap; src: url(assets/fonts/AtkinsonHyperlegibleNext-600.ttf) format("truetype"); }
@@ -19,6 +20,12 @@
   --board: #121417;
   --board-ink: #FFFFFF;
   --board-muted: #C9CED4;
+  --cell: #3A4048;
+
+  /* The road, on the page and in the 3D city. */
+  --kerb: #121417;
+  --tar: #4A5159;
+  --dash: #FFFFFF;
 
   /* The line and its rings, measured from the left edge of the column. */
   --edge: 24px;
@@ -39,6 +46,10 @@
     --muted: #B9C0C8;
     --frame: #9AA2AB;
     --board: #1E2125;
+    --cell: #424850;
+    --kerb: #9AA2AB;
+    --tar: #2A3037;
+    --dash: #DCE1E6;
   }
 }
 
@@ -52,6 +63,10 @@
     --rule: #000000;
     --board: #000000;
     --board-muted: #FFFFFF;
+    --cell: #3A4048;
+    --kerb: #000000;
+    --tar: #3A4048;
+    --dash: #FFFFFF;
   }
 }
 
@@ -65,7 +80,13 @@
     --muted: #FFFFFF;
     --frame: #FFFFFF;
     --rule: #FFFFFF;
+    --kerb: #FFFFFF;
+    --tar: #000000;
   }
+}
+
+@media (forced-colors: active) {
+  :root { --kerb: CanvasText; --tar: Canvas; --dash: CanvasText; }
 }
 
 *, ::before, ::after { box-sizing: border-box; }
@@ -114,53 +135,38 @@ a:hover { text-decoration-thickness: 0.15em; }
 .button.main { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.75rem; }
 
+.button.small { min-height: 48px; min-width: 48px; justify-content: center; padding-inline: 0.875rem; font-size: 1rem; }
+button { font-family: inherit; cursor: pointer; }
+/* Things only scripts can do. */
+html:not(.js) :is(#loop, #pause, .start, .sign), html:not(.city) .can { display: none; }
+
 /* Header */
 
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 1rem; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 12px; }
 .top img { border-radius: 8px; }
 .top .name { flex: 1; font-size: 1.5rem; font-weight: 800; }
-.top .button { min-height: 48px; }
+.top .button { min-height: 48px; white-space: nowrap; }
 
-/* The map */
+/* The first screen: a film of the city, with the board standing on its lower edge. */
 
-.hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: min(78vh, 52rem);
-  border-block: 2px solid var(--frame);
-}
-.hero picture { position: absolute; inset: 0; }
-.hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; }
-
-.board {
-  position: relative;
-  max-width: 37.5rem;
-  margin-block: 2rem 56px;
-  padding: 2rem;
-  border: 2px solid var(--frame);
-  border-radius: 8px;
-  background: var(--board);
-  color: var(--board-ink);
-}
-/* The start of the line, from the panel to the foot of the map. */
-.board::after {
+main { position: relative; }
+.hero { position: relative; z-index: 1; height: calc(100svh - 252px); min-height: max(440px, 27rem); border-top: 2px solid var(--frame); }
+.view { position: absolute; inset: 0; overflow: hidden; background: var(--raised) url(assets/glide-day.jpg) 50% 45% / cover; }
+.view::after {
   content: "";
   position: absolute;
-  top: 100%;
-  left: calc(var(--centre) - var(--thick) / 2 - 2px);
-  height: 60px;
-  border-left: var(--thick) solid var(--line);
+  inset: auto 0 0;
+  height: 150px;
+  background: linear-gradient(to top, var(--ground) 4%, transparent);
+  pointer-events: none;
 }
-.board .lead { margin-top: 1.125rem; font-size: clamp(1.1875rem, 1.8vw, 1.4375rem); }
-.board .note { margin-top: 0.875rem; color: var(--board-muted); font-size: 1rem; }
-.board .button { border-color: var(--board-muted); background: transparent; color: var(--board-ink); }
-.board .button.main { border-color: var(--board-ink); background: var(--board-ink); color: var(--board); }
-.board :focus-visible { outline-color: var(--board-ink); }
+#loop { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+#pause { position: absolute; z-index: 1; top: 16px; right: max(var(--edge), 50% - 36.25rem + var(--edge)); }
 
 .credit { font-size: 1rem; }
-.hero .credit {
+.view .credit, #stage .credit {
   position: absolute;
+  z-index: 1;
   right: 8px;
   bottom: 8px;
   max-width: calc(100% - 16px);
@@ -168,59 +174,189 @@ a:hover { text-decoration-thickness: 0.15em; }
   border-radius: 8px;
   background: var(--raised);
 }
+.view .credit { right: max(var(--edge), 50% - 36.25rem + var(--edge)); bottom: 14px; }
 
-/* The line and its stops */
+.board {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: max(var(--edge), 50% - 36.25rem + var(--edge));
+  max-width: 40rem;
+  padding: 1.625rem 1.75rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--board);
+  color: var(--board-ink);
+}
+.board .lead { margin-top: 1rem; }
+.board .actions { margin-top: 1.125rem; }
+.board .note { margin-top: 0.75rem; color: var(--board-muted); font-size: 1rem; }
+.board .button { border-color: var(--board-muted); background: transparent; color: var(--board-ink); }
+.board .button.main { border-color: var(--board-ink); background: var(--board-ink); color: var(--board); }
+.board :focus-visible { outline-color: var(--board-ink); }
 
-.line { padding-left: var(--indent); }
-.stop { position: relative; padding-bottom: 6rem; }
-.stop:first-child { padding-top: 72px; }
-.stop:last-child { padding-bottom: 0; }
+@media (prefers-color-scheme: dark) {
+  .view { background: var(--raised) url(assets/glide-night.jpg) 50% 45% / cover; }
+}
+
+/* Split-flap letters: one cell each, filled in by start.js. */
+
+.js h1 { --flap: min(clamp(1.9rem, 4.2vw, 3.4rem), (100vw - 2 * var(--edge)) / 10); font-size: var(--flap); line-height: 1; }
+.js h1 .flap { display: flex; height: 1.3em; }
+.js h1 .flap + .flap { margin-top: 0.12em; }
+.flap { display: inline-flex; gap: 0.06em; }
+.flap i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 0.76em;
+  height: 1.3em;
+  overflow: hidden;
+  border-radius: 0.1em;
+  background: var(--cell);
+  color: #FFFFFF;
+  font-style: normal;
+}
+.flap i::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(1px, 0.03em); background: #0B0C0E66; }
+.flap i.gap { background: none; }
+.flap i.gap::after { content: none; }
+.flap b { font-weight: 800; }
+.flap i.turning b { animation: turn 0.11s ease-in; }
+@keyframes turn { to { transform: scaleY(0.05); } }
+
+.tag { padding: 0.1em 0.5em; border-radius: 6px; background: #00B5EF; color: #121417; font-weight: 800; }
+.sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  padding: 10px 14px;
+  border: 2px solid #9AA2AB;
+  border-radius: 8px;
+  background: #121417;
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  line-height: 1.45;
+}
+
+/* The stops. Without scripts: a line down the page, and a ring at each. */
+
+.stop {
+  position: relative;
+  max-width: 72.5rem;
+  margin-inline: auto;
+  padding: 0 var(--edge) 6rem calc(var(--edge) + var(--indent));
+}
 .stop::before {
   content: "";
   position: absolute;
   z-index: 1;
   top: 2px;
-  left: calc(var(--centre) - var(--ring) / 2 - var(--indent));
+  left: calc(var(--edge) + var(--centre) - var(--ring) / 2);
   width: var(--ring);
   height: var(--ring);
   border: var(--ring-edge) solid var(--line);
   border-radius: 50%;
   background: var(--raised);
 }
-.stop:first-child::before { top: 74px; }
-.stop:not(:last-child)::after {
+.stop::after {
   content: "";
   position: absolute;
   top: 0;
-  left: calc(var(--centre) - var(--thick) / 2 - var(--indent));
+  left: calc(var(--edge) + var(--centre) - var(--thick) / 2);
   height: 100%;
   border-left: var(--thick) solid var(--line);
 }
+.route > .stop:first-of-type { padding-top: 72px; }
+.route > .stop:first-of-type::before { top: 74px; }
+.stop:has(+ #credits) { padding-bottom: 0; }
+.stop:has(+ #credits)::after { content: none; }
 /* Not open yet: a dashed way there, and a dashed ring. */
 .stop:has(+ .building)::after { border-left-style: dashed; }
 .stop.building::before { border-style: dashed; border-width: 5px; }
 
-.stop p { margin-top: 0.625rem; color: var(--muted); font-size: 1.25rem; }
+.stop p:not(.credit) { margin-top: 0.625rem; color: var(--muted); font-size: 1.25rem; }
+.stop p.sign { margin-top: 1.75rem; color: #FFFFFF; font-size: 1.5rem; }
 .two { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2.75rem; align-items: start; }
 
 .shot picture { display: block; overflow: hidden; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
 .shot img { display: block; width: 100%; height: auto; }
-figcaption, .stop figcaption p { margin-top: 0.5rem; color: var(--muted); font-size: 1rem; }
+figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 1rem; }
 
-#video { margin-top: 1.5rem; }
-video { display: block; width: 100%; height: auto; border: 2px solid var(--frame); border-radius: 8px; background: var(--board); }
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 46rem; margin: 1.25rem 0 0; padding: 0; list-style: none; text-align: center; }
+.modes img { display: block; width: 100%; height: auto; margin-bottom: -6%; }
+.modes span { display: inline-block; padding: 0.25rem 0.75rem; border: 2px solid transparent; border-radius: 6px; font-weight: 800; }
+.train { background-color: #F6891F; color: #121417; }
+.metro { background-color: #168388; color: #FFFFFF; }
+.lightrail { background-color: #EE343F; color: #FFFFFF; }
+.bus { background-color: #00B5EF; color: #121417; }
+.ferry { background-color: #5AB031; color: #121417; }
 
-.stop .modes { display: flex; flex-wrap: wrap; gap: 8px; max-width: none; margin-top: 1.5rem; }
-.modes span { padding: 0.25rem 0.75rem; border: 2px solid transparent; border-radius: 6px; background-clip: border-box; font-weight: 800; }
-.modes .train { background-color: #F6891F; color: #121417; }
-.modes .metro { background-color: #168388; color: #FFFFFF; }
-.modes .lightrail { background-color: #EE343F; color: #FFFFFF; }
-.modes .bus { background-color: #00B5EF; color: #121417; }
-.modes .ferry { background-color: #5AB031; color: #121417; }
+/* The city. Without scripts: a picture of it. */
+
+#ride { display: flex; flex-direction: column-reverse; gap: 1.5rem; }
+#stage { position: relative; overflow: hidden; border: 2px solid var(--frame); border-radius: 8px; }
+#stage img { display: block; width: 100%; height: auto; }
+
+dialog { width: min(75rem, 96vw); max-width: none; max-height: 96vh; padding: 12px; border: 2px solid #9AA2AB; border-radius: 8px; background: #121417; color: #FFFFFF; font-size: 1rem; }
+dialog::backdrop { background: #000000CC; }
+dialog video { display: block; width: 100%; height: auto; max-height: 70vh; margin-bottom: 0.75rem; }
+dialog .button { margin-top: 0.75rem; }
+dialog :focus-visible { outline-color: #FFFFFF; }
+
+/* With scripts: the road winds from side to side, and the stops stand beside it. */
+
+.js .stop::before, .js .stop::after { content: none; }
+#road { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; fill: none; pointer-events: none; }
+#road .kerb { stroke: var(--kerb); }
+#road .tar { stroke: var(--tar); }
+#road .bay { fill: var(--tar); stroke: var(--dash); }
+#road .dash { stroke: var(--dash); }
+#road .plan { stroke: var(--ink); }
+#road .bare { stroke: var(--ground); }
+#road text { fill: var(--dash); stroke: var(--tar); stroke-width: 12px; paint-order: stroke; font: 800 16px "Atkinson Hyperlegible Next", sans-serif; text-anchor: middle; }
+#bus { position: absolute; top: 0; left: 0; will-change: transform; }
+#bus .body { position: absolute; width: var(--bus); height: var(--bus); left: calc(var(--bus) / -2); top: calc(var(--bus) / -2); background: url(assets/bus-turn.webp) 0 0 / 800% 800%; }
+#bus .tag { position: absolute; left: 0; top: calc(var(--bus) * -0.5); transform: translateX(-50%); border: 2px solid #FFFFFF; border-radius: 99px; font-size: 1.0625rem; line-height: 1.35; }
+#bus .beam { display: none; position: absolute; left: 0; top: -70px; width: 300px; height: 140px; transform-origin: 0 50%; background: linear-gradient(90deg, #FFF2C8AA, #FFF2C800); clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%); }
+@media (prefers-color-scheme: dark) { #bus .beam { display: block; } }
+
+.js .route { position: relative; max-width: 72.5rem; margin-inline: auto; padding: 430px var(--edge) 0; }
+.start { position: absolute; top: 26px; left: calc(var(--edge) + 146px); right: var(--edge); color: var(--muted); }
+.start b { color: var(--ink); }
+.js .route > .stop { max-width: none; padding: 0 0 350px; }
+.js .route > .stop:nth-of-type(odd) { padding-right: 190px; }
+.js .route > .stop:nth-of-type(even) { padding-left: 190px; }
+.js .building { padding: 250px var(--edge) 0 calc(var(--edge) + 190px); min-height: 480px; }
+
+/* What a stop does as the bus arrives. */
+.js .shot picture { transform: translateY(36px) scale(0.94); transition: transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.js .modes img { transform: translateX(-46px); opacity: 0.35; transition: transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s; }
+.js .here .shot picture { transform: none; }
+.js .here .modes img { transform: none; opacity: 1; }
+
+.js #ride { display: block; max-width: none; height: 400lvh; padding: 0; }
+.js:not(.city) #ride { height: 100lvh; }
+.js #stage { position: sticky; top: 0; height: 100lvh; border: 0; border-bottom: 2px solid var(--frame); border-radius: 0; }
+.js #stage img { height: 100%; object-fit: cover; }
+.js .card {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(50svh - 9rem);
+  left: clamp(16px, 5vw, 72px);
+  width: min(27rem, 100% - 32px);
+  padding: 1.5rem;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.js .card h2 { font-size: 1.75rem; }
+.js .card p { font-size: 1.1875rem; }
+.js .card .actions { margin-top: 1.25rem; }
 
 /* Credits */
 
-#credits { padding-block: 6rem 4rem; }
+#credits { position: relative; max-width: 72.5rem; margin-inline: auto; padding: 6rem var(--edge) 4rem; }
 #credits dl { margin-block: 1.25rem; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
 #credits dl > div { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 4px 24px; padding: 0.875rem 1.25rem; }
 #credits dl > div + div { border-top: 2px solid var(--rule); }
@@ -230,37 +366,76 @@ dd { min-width: 0; overflow-wrap: anywhere; }
 footer { padding-block: 1.5rem 3rem; border-top: 2px solid var(--frame); color: var(--muted); font-size: 1rem; }
 footer p { max-width: 72.5rem; }
 
-/* Phones, and larger text on small screens */
+/* Tablets: the board goes below the film, so it never covers the city. */
+
+@media (min-width: 47.5625em) and (max-width: 73.75em) {
+  .js .route { padding-top: 400px; }
+  .js .route > .stop:nth-of-type(odd) { padding-right: 150px; }
+  .js .route > .stop:nth-of-type(even) { padding-left: 150px; }
+  .js .building { padding-left: calc(var(--edge) + 150px); }
+  .start { left: calc(var(--edge) + 126px); }
+  .two { gap: 1.75rem; }
+}
+@media (max-width: 73.75em) {
+  .hero { height: auto; min-height: 0; }
+  .view { position: relative; height: 34svh; min-height: 190px; }
+  .view::after { content: none; display: none; }
+  .view .credit { right: 8px; bottom: 8px; }
+  .board { position: static; max-width: none; padding: 1.25rem var(--edge); border-width: 2px 0 0; border-radius: 0; }
+}
+
+/* Phones, and larger text on small screens: the road runs straight down the left. */
 
 @media (max-width: 47.5em) {
   :root { --edge: 16px; --indent: 44px; --centre: 15px; --thick: 8px; --ring: 30px; --ring-edge: 6px; }
 
-  .hero { display: grid; grid-template-columns: 100%; min-height: 0; border-bottom: 0; }
-  .hero picture { position: static; grid-area: 1 / 1; }
-  .hero img { height: 300px; object-position: 50% 45%; }
-  .hero .wrap { padding: 0; }
-  .hero .credit { position: relative; right: 0; bottom: 0; grid-area: 1 / 1; place-self: end; margin: 8px; }
-  .board { max-width: none; margin: 0; padding: 1.5rem var(--edge); border-width: 2px 0 0; border-radius: 0; }
-  .board::after { left: calc(var(--edge) + var(--centre) - var(--thick) / 2); height: 0; }
-
+  #pause { top: 10px; right: 10px; }
   .stop { padding-bottom: 4rem; }
-  .stop:first-child { padding-top: 48px; }
-  .stop:first-child::before { top: 50px; }
+  .route > .stop:first-of-type { padding-top: 48px; }
+  .route > .stop:first-of-type::before { top: 50px; }
   .two { grid-template-columns: 1fr; gap: 1.25rem; }
+  .stop p:not(.credit) { font-size: 1.1875rem; }
+  .stop p.sign { margin-top: 1.25rem; font-size: 1.25rem; }
+  .modes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+  .modes img { width: 80%; margin-inline: auto; }
+  .modes li:last-child { grid-column: 1 / -1; }
+  .modes li:last-child img { width: 40%; }
+
+  .js .route { padding-top: 150px; }
+  .start { top: 28px; left: 78px; right: 16px; }
+  .js .route > .stop:nth-of-type(n) { padding: 0 0 110px 62px; }
+  .js .route > .stop:last-child { padding-bottom: 230px; }
+  .js .building { min-height: 0; padding: 190px var(--edge) 0 78px; }
+  #bus .body { background-image: url(assets/bus-turn-phone.webp); }
+  #bus .tag { display: none; }
+  .js .card { bottom: 84px; left: 16px; padding: 1rem; }
+  .js .card h2 { font-size: 1.5rem; }
+
   #credits { padding-block: 4rem 2.5rem; }
   #credits dl > div { grid-template-columns: 1fr; padding-inline: 1rem; }
 }
 
-/* A phone held sideways: keep the demo button on the first screen. */
-@media (max-height: 30em) and (orientation: landscape) {
-  .top { padding-block: 0.375rem; }
-  h1 { font-size: 1.75rem; }
-  .button { min-height: 48px; }
-  .board { max-width: 34rem; margin-top: 0.75rem; padding-block: 0.75rem; }
-  .board .lead { margin-top: 0.375rem; font-size: 1.1875rem; }
-  .board .actions { margin-top: 0.75rem; }
+/* A phone held sideways: the film and the board side by side, with the demo button in view. */
+
+@media (max-height: 30em) and (min-width: 35em) {
+  .top { padding-block: 6px; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; height: auto; min-height: 0; }
+  .view { position: relative; inset: auto; height: auto; min-height: 0; }
+  .view::after { content: none; display: none; }
+  .view .credit { right: 8px; bottom: 8px; }
+  #loop { position: absolute; inset: 0; }
+  #pause { top: 10px; right: auto; left: 10px; }
+  .board { position: static; max-width: none; padding: 0.75rem 1rem; border-width: 0 0 0 2px; border-radius: 0; }
+  .js h1 { --flap: min(1.75rem, (50vw - 34px) / 10); }
+  .board .lead { margin-top: 0.5rem; font-size: 1rem; line-height: 1.35; }
+  .board .actions { margin-top: 0.625rem; }
+  .board .button { min-height: 48px; }
+  .js .card { bottom: 24px; left: 16px; width: 46%; padding: 1rem; }
+  .js .card h2 { font-size: 1.375rem; }
+  .js .card p { font-size: 1rem; }
 }
-@media (max-height: 30em) and (orientation: landscape) and (max-width: 47.5em) {
-  .hero img { height: 76px; object-position: 50% 52%; }
-  .board { max-width: none; margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .js .shot picture, .js .modes img { transform: none; opacity: 1; }
 }

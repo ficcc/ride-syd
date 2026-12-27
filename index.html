@@ -22,6 +22,10 @@
 <meta property="og:image:alt" content="RideSyd's live map of Sydney Harbour, with the words: Know when yours leaves">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.className = 'js';</script>
+<script type="module" src="js/start.js"></script>
+<script type="module" src="js/road.js"></script>
+<script type="module" src="js/city.js"></script>
 </head>
 <body>
 
@@ -34,55 +38,37 @@
 <main>
 
 <section class="hero">
-  <picture>
-    <source media="(max-width: 47.5em) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.webp" width="1000" height="800">
-    <source media="(max-width: 47.5em)" srcset="assets/hero-phone-light.webp" width="1000" height="800">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark-1920.webp 1920w, assets/hero-dark.webp 3840w" sizes="100vw">
-    <img src="assets/hero-light-1920.webp" srcset="assets/hero-light-1920.webp 1920w, assets/hero-light.webp 3840w" sizes="100vw" width="3840" height="2160" fetchpriority="high" alt="RideSyd's live map of the city and Sydney Harbour, with trains, buses and ferries marked where they are.">
-  </picture>
-  <div class="wrap">
-    <div class="board">
-      <h1>Know when yours leaves</h1>
-      <p class="lead">Live times, a moving map and a trip planner for getting around Sydney.</p>
-      <div class="actions">
-        <a class="button main" href="https://ridesyd.web.app/">Try the live demo</a>
-        <a class="button" href="#how">How it works</a>
-      </div>
-      <p class="note">Opens in your browser. No account needed.</p>
-    </div>
+  <div class="view">
+    <video id="loop" muted loop playsinline preload="none" aria-label="A slow flight over a toy model of Sydney, with trains, metro, light rail, buses and ferries moving through it"></video>
+    <button class="button small" id="pause">Pause</button>
+    <p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com/">Protomaps</a>, <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a></p>
   </div>
-  <p class="credit">© <a href="https://openmaptiles.org/">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
+  <div class="board">
+    <h1><span class="flap">Know when</span> <span class="flap">yours leaves</span></h1>
+    <p class="lead">Live times, a moving map and a trip planner for getting around Sydney.</p>
+    <div class="actions">
+      <a class="button main" href="https://ridesyd.web.app/">Try the live demo</a>
+      <a class="button" id="sound" href="assets/ridesyd-720.mp4">Play with sound</a>
+    </div>
+    <p class="note">Opens in your browser. No account needed.</p>
+  </div>
 </section>
 
-<div class="wrap">
-<div class="line">
-
-  <section class="stop" id="how">
-    <h2>See it move</h2>
-    <p>Where’s the 333? 70 seconds of RideSyd, with sound.</p>
-    <figure id="video">
-      <video controls playsinline preload="none" width="1920" height="1080" poster="assets/video-poster.webp" aria-label="RideSyd in 70 seconds, with music and no spoken words">
-        <source src="assets/ridesyd-720.mp4" type="video/mp4" media="(max-width: 47.5em)">
-        <source src="assets/ridesyd.mp4" type="video/mp4">
-        <a href="assets/ridesyd-720.mp4">Watch the RideSyd video</a>
-      </video>
-      <figcaption>
-        <p>No spoken words. The board, the trip and their times are examples, and the reminder is from the Android app.</p>
-        <p class="credit">© <a href="https://openmaptiles.org/">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
-      </figcaption>
-    </figure>
-  </section>
+<div class="route">
+  <p class="start"><b>Scroll to drive the 333.</b> It’s an example, not a live bus.</p>
 
   <section class="stop two">
     <div>
       <h2>See what leaves next</h2>
       <p>Search for a stop, station or wharf. The next departures are at the top, with how late or early each one is running.</p>
+      <p class="sign" aria-hidden="true"><span class="tag">333</span> <span class="flap"></span></p>
     </div>
     <figure class="shot">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="assets/stop-dark.webp">
         <img src="assets/stop-light.webp" width="1200" height="1212" loading="lazy" alt="Departures at Circular Quay Station: the L3 to Juniors Kingsford, 1 minute late, then the T8, the 333 and the 396, each with its time, and the live ones with how far away they are.">
       </picture>
+      <figcaption>Example times.</figcaption>
     </figure>
   </section>
 
@@ -90,6 +76,7 @@
     <div>
       <h2>Follow it on the map</h2>
       <p>Every train, metro, light rail, bus and ferry that is reporting its position, on one map. If one goes quiet, RideSyd says so.</p>
+      <p class="sign" aria-hidden="true"><span class="tag">333</span> <span class="flap"></span></p>
     </div>
     <figure class="shot">
       <picture>
@@ -105,6 +92,7 @@
       <h2>Plan the way there</h2>
       <p>Choose when to leave or arrive, and swap any part of the trip for a service you like better.</p>
       <p>When RideSyd can be sure of the Opal fare, it shows that too.</p>
+      <p class="sign" aria-hidden="true"><span class="tag">333</span> <span class="flap"></span></p>
     </div>
     <figure class="shot">
       <picture>
@@ -118,28 +106,46 @@
   <section class="stop">
     <h2>Where the times come from</h2>
     <p>Transport for NSW publishes live times and positions. RideSyd collects them and lays them out so you can read them at a glance.</p>
-    <p class="modes">
-      <span class="train">Train</span>
-      <span class="metro">Metro</span>
-      <span class="lightrail">Light rail</span>
-      <span class="bus">Bus</span>
-      <span class="ferry">Ferry</span>
-    </p>
+    <ul class="modes">
+      <li><img src="assets/toy-train.webp" width="360" height="360" loading="lazy" alt=""><span class="train">Train</span></li>
+      <li><img src="assets/toy-metro.webp" width="360" height="360" loading="lazy" alt=""><span class="metro">Metro</span></li>
+      <li><img src="assets/toy-lr.webp" width="360" height="360" loading="lazy" alt=""><span class="lightrail">Light rail</span></li>
+      <li><img src="assets/toy-bus.webp" width="360" height="360" loading="lazy" alt=""><span class="bus">Bus</span></li>
+      <li><img src="assets/toy-ferry.webp" width="360" height="360" loading="lazy" alt=""><span class="ferry">Ferry</span></li>
+    </ul>
+    <p class="sign" aria-hidden="true"><span class="tag">333</span> <span class="flap"></span></p>
   </section>
-
-  <!-- When RideSyd is on Google Play:
-       1. take the word "building" off the class below, which makes the line solid;
-       2. change the heading to "Get it on Google Play" and the words to "RideSyd for Android is out now.";
-       3. put Google's badge, linked to the listing, before the demo button. -->
-  <section class="stop building">
-    <h2>Next stop: Google Play</h2>
-    <p>The Android app isn’t out yet. Until then, the live demo runs in your browser.</p>
-    <div class="actions">
-      <a class="button main" href="https://ridesyd.web.app/">Try the live demo</a>
-    </div>
-  </section>
-
 </div>
+
+<section class="stop" id="ride">
+  <div id="stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/city-dark.webp">
+      <img src="assets/city-light.webp" width="1600" height="1000" loading="lazy" alt="A toy model of Sydney seen from above the city, looking north over Circular Quay, the Opera House and the Harbour Bridge.">
+    </picture>
+    <p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com/">Protomaps</a>, <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a></p>
+  </div>
+  <div class="card">
+    <h2>Last stop. Your turn to drive</h2>
+    <p><span class="can">Spin the city, zoom in, and tap any vehicle to ride along with it. </span>This city is an example. The live one is in the demo.</p>
+    <div class="actions">
+      <button class="button main can" id="take">Take the controls</button>
+      <a class="button" href="https://ridesyd.web.app/">See it live</a>
+    </div>
+  </div>
+</section>
+
+<!-- When RideSyd is on Google Play:
+     1. take the word "building" off the class below, which makes the road solid;
+     2. change the heading to "Get it on Google Play" and the words to "RideSyd for Android is out now.";
+     3. put Google's badge, linked to the listing, before the demo button. -->
+<section class="stop building">
+  <h2>Next stop: Google Play</h2>
+  <p>This bit of road is still being built. The Android app isn’t out yet. Until then, the live demo runs in your browser.</p>
+  <div class="actions">
+    <a class="button main" href="https://ridesyd.web.app/">Try the live demo</a>
+  </div>
+</section>
 
 <section id="credits">
   <h2>Credits</h2>
@@ -150,18 +156,27 @@
     <div><dt>Lettering</dt><dd><a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible Next</a>, by the Braille Institute, under the <a href="https://openfontlicense.org/">SIL Open Font License</a></dd></div>
     <div><dt>Icons</dt><dd><a href="https://fonts.google.com/icons">Material Icons</a>, by Google</dd></div>
     <div><dt>Video</dt><dd>Original music, made for RideSyd. Bell sound by <a href="https://kenney.nl/">Kenney</a>. Made with <a href="https://github.com/heygen-com/hyperframes">HyperFrames</a>, <a href="https://threejs.org/">Three.js</a> and <a href="https://gsap.com/">GSAP</a></dd></div>
-    <div><dt>Built with</dt><dd><a href="https://flutter.dev/">Flutter</a>, <a href="https://supabase.com/">Supabase</a>, <a href="https://deno.com/">Deno</a>, <a href="https://firebase.google.com/products/hosting">Firebase Hosting</a>, <a href="https://claude.com/">Claude</a></dd></div>
+    <div><dt>Built with</dt><dd><a href="https://flutter.dev/">Flutter</a>, <a href="https://supabase.com/">Supabase</a>, <a href="https://deno.com/">Deno</a>, <a href="https://firebase.google.com/products/hosting">Firebase Hosting</a>, <a href="https://threejs.org/">Three.js</a>, <a href="https://claude.com/">Claude</a></dd></div>
     <div><dt>Open-source packages</dt><dd><a href="https://pub.dev/packages/flutter_riverpod">Riverpod</a>, <a href="https://pub.dev/packages/go_router">go_router</a>, <a href="https://pub.dev/packages/http">http</a>, <a href="https://pub.dev/packages/timezone">timezone</a>, <a href="https://pub.dev/packages/geolocator">geolocator</a>, <a href="https://pub.dev/packages/shared_preferences">shared_preferences</a>, <a href="https://pub.dev/packages/flutter_local_notifications">flutter_local_notifications</a>, <a href="https://pub.dev/packages/maplibre">maplibre</a>, <a href="https://pub.dev/packages/path_provider">path_provider</a>, <a href="https://pub.dev/packages/cupertino_icons">cupertino_icons</a>, <a href="https://www.npmjs.com/package/gtfs-realtime-bindings">gtfs-realtime-bindings</a></dd></div>
   </dl>
   <p>Want the story behind it? <a href="https://ficcc.github.io/ridesyd-case-study/">Read the case study</a></p>
 </section>
-</div>
 
 </main>
 
 <footer>
   <p class="wrap">RideSyd is an independent app, not made or endorsed by Transport for NSW.</p>
 </footer>
+
+<dialog id="film" aria-label="The RideSyd video">
+  <video controls playsinline preload="none" width="1920" height="1080" aria-label="RideSyd in 70 seconds, with music and no spoken words">
+    <source src="assets/ridesyd-720.mp4" type="video/mp4" media="(max-width: 47.5em)">
+    <source src="assets/ridesyd.mp4" type="video/mp4">
+  </video>
+  <p>No spoken words. The board, the trip and their times are examples, and the reminder is from the Android app.</p>
+  <p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com/">Protomaps</a>, <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a></p>
+  <button class="button" id="shut">Close</button>
+</dialog>
 
 </body>
 </html>
