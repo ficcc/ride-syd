@@ -28,6 +28,7 @@
   page.className = 'js';
   addEventListener('load', () => setTimeout(() => page.dataset.road || (page.className = ''), 4000));
 </script>
+<script src="js/theme.js"></script>
 <script type="module" src="js/start.js"></script>
 <script type="module" src="js/road.js"></script>
 <script type="module" src="js/city.js"></script>
@@ -38,6 +39,11 @@
 <header class="top wrap">
   <img src="assets/icon.svg" width="44" height="44" alt="">
   <span class="name">RideSyd</span>
+  <button class="button" id="theme">
+    <svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2.5"/></svg>
+    <span class="mode"></span>
+  </button>
   <a class="button" href="https://ridesyd.web.app/">Live demo</a>
 </header>
 
@@ -151,6 +157,22 @@
   <div class="actions">
     <a class="button main" href="https://ridesyd.web.app/">Try the live demo</a>
   </div>
+</section>
+
+<section id="watch">
+  <h2>See it move</h2>
+  <p>Where’s the 333? 70 seconds of RideSyd, with sound.</p>
+  <figure>
+    <video controls playsinline preload="none" width="1920" height="1080" data-poster="assets/video-poster.webp" aria-label="RideSyd in 70 seconds, with music and no spoken words">
+      <source src="assets/ridesyd-720.mp4" type="video/mp4" media="(max-width: 47.5em)">
+      <source src="assets/ridesyd.mp4" type="video/mp4">
+      <a href="assets/ridesyd-720.mp4">Watch the RideSyd video</a>
+    </video>
+    <figcaption>
+      <p>No spoken words. The board, the trip and their times are examples, and the reminder is from the Android app.</p>
+      <p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com/">Protomaps</a>, <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a></p>
+    </figcaption>
+  </figure>
 </section>
 
 <section id="credits">

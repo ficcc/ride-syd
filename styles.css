@@ -145,7 +145,9 @@ html:not(.js) :is(#loop, #pause, .start, .sign), html:not(.city.controls) .can {
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 12px; }
 .top img { border-radius: 8px; }
 .top .name { flex: 1; font-size: 1.5rem; font-weight: 800; }
-.top .button { min-height: 48px; white-space: nowrap; }
+.top .button { min-height: 48px; min-width: 48px; justify-content: center; gap: 0.5rem; white-space: nowrap; }
+#theme svg { flex: none; }
+html:not([data-look]) #theme, [data-look="light"] .sun, [data-look="dark"] .moon { display: none; }
 
 /* The first screen: a film of the city, with the board standing on its lower edge. */
 
@@ -273,8 +275,8 @@ main { position: relative; }
 }
 .route > .stop:first-of-type { padding-top: 72px; }
 .route > .stop:first-of-type::before { top: 74px; }
-.stop:has(+ #credits) { padding-bottom: 0; }
-.stop:has(+ #credits)::after { content: none; }
+.stop:has(+ #watch) { padding-bottom: 0; }
+.stop:has(+ #watch)::after { content: none; }
 /* Not open yet: a dashed way there, and a dashed ring. */
 .stop:has(+ .building)::after { border-left-style: dashed; }
 .stop.building::before { border-style: dashed; border-width: 5px; }
@@ -425,6 +427,12 @@ dialog :focus-visible { outline-color: #FFFFFF; }
 #tools .main { border-color: #FFFFFF; background: #121417; color: #FFFFFF; }
 .driving #stage :focus-visible { outline: 3px solid #FFFFFF; outline-offset: 0; border-color: #121417; }
 
+#watch { max-width: 72.5rem; margin-inline: auto; padding: 6rem var(--edge) 0; }
+#watch p { margin-top: 0.625rem; color: var(--muted); font-size: 1.25rem; }
+#watch figure { margin-top: 1.25rem; }
+#watch video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 2px solid var(--frame); border-radius: 8px; background: #121417; cursor: pointer; }
+#watch figcaption p { margin-top: 0.25rem; font-size: 1rem; }
+
 #credits { position: relative; max-width: 72.5rem; margin-inline: auto; padding: 6rem var(--edge) 4rem; }
 #credits dl { margin-block: 1.25rem; border: 2px solid var(--frame); border-radius: 8px; background: var(--raised); }
 #credits dl > div { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 4px 24px; padding: 0.875rem 1.25rem; }
@@ -493,11 +501,17 @@ footer p { max-width: 72.5rem; }
   .kinds, .moves { gap: 6px; }
   .kinds button { padding: 0 0.625rem; }
 
+  .top { gap: 8px; }
+  .top .button { padding-inline: 0.75rem; }
+  .top .mode { display: none; }
+  #watch { padding-top: 4rem; }
   #credits { padding-block: 4rem 2.5rem; }
   #credits dl > div { grid-template-columns: 1fr; padding-inline: 1rem; }
 }
 
 @media (max-width: 24em) {
+  .top .name { font-size: 1.25rem; }
+  .top .button { padding-inline: 0.5rem; font-size: 1.0625rem; }
   .board .button { padding-inline: 0.5rem; font-size: 1.0625rem; }
 }
 

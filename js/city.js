@@ -362,7 +362,7 @@ async function start() {
     if (city.driving) aimForDriver(seconds);
     else aimForRide(now);
 
-    const want = city.wish ?? (city.driving ? city.night : dark.matches ? 1 : ease((now.s - 8000) / 1400));
+    const want = city.wish ?? (city.driving ? city.night : dark.matches ? 1 : calm ? 0 : ease((now.s - 8000) / 1400));
     city.night = city.driving ? mix(city.night, want, calm ? 1 : 1 - Math.exp(-seconds * 4)) : want;
     const colour = city.driving ? 1 : now.colour;
     renderer.setClearColor(world.colour(city.night, colour), 1);

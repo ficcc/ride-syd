@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const saving = navigator.connection?.saveData === true;
-export const dark = matchMedia('(prefers-color-scheme: dark)');
+export const dark = window.darkTheme ?? matchMedia('(prefers-color-scheme: dark)'); // From theme.js.
 export const phone = matchMedia('(max-width: 47.5em)');
 
 /** One Pause for everything that moves by itself: the film here, and the traffic in the city. */
@@ -30,12 +30,17 @@ const full = $('film');
 let inView = true;
 
 function play() {
+  const film = `assets/glide-${dark.matches ? 'night' : 'day'}${phone.matches ? '-phone' : ''}.mp4`;
+  if (loop.src && loop.getAttribute('src') !== film) {
+    // The theme changed: the right still shows until there is a film to play.
+    loop.removeAttribute('src');
+    loop.load();
+  }
   if (paused.on || !inView || document.hidden || full.open) {
     loop.pause();
     return;
   }
-  const film = `assets/glide-${dark.matches ? 'night' : 'day'}${phone.matches ? '-phone' : ''}.mp4`;
-  if (loop.getAttribute('src') !== film) loop.src = film;
+  if (!loop.src) loop.src = film;
   loop.play().catch((why) => {
     // Some phones never start a film by themselves, to save the battery.
     if (why.name === 'NotAllowedError') paused.set(true);
@@ -54,10 +59,26 @@ new IntersectionObserver(([hero]) => {
   play();
 }).observe(loop);
 
+// The player before the credits. Its still is only fetched when someone comes near it.
+const watch = document.querySelector('#watch video');
+new IntersectionObserver((seen, watcher) => {
+  if (!seen.some((one) => one.isIntersecting)) return;
+  watcher.disconnect();
+  watch.poster = watch.dataset.poster;
+}, { rootMargin: '800px' }).observe(watch);
+// Some browsers ignore a click on the picture until the video has begun to load.
+// The strip along the bottom is the player's own buttons, which some browsers also report.
+watch.addEventListener('click', (event) => {
+  const picture = event.clientY < watch.getBoundingClientRect().bottom - 90;
+  if (!picture || watch.networkState === HTMLMediaElement.NETWORK_LOADING) return;
+  setTimeout(() => { if (watch.paused && watch.readyState === 0) watch.play().catch(() => {}); });
+});
+
 $('sound').addEventListener('click', (event) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   full.showModal();
+  watch.pause();
   play();
   full.querySelector('video').play().catch(() => {}); // The player's own button is there.
 });

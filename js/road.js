@@ -192,8 +192,13 @@ function drive(now) {
   requestAnimationFrame(drive);
   const seconds = Math.min(0.1, (now - time) / 1000);
   time = now;
-  if (document.hidden || !table.length || root.classList.contains('driving')) return;
+  if (document.hidden) return;
+  standBus(seconds);
+}
 
+/** Puts the bus where the scroll says it is by now. */
+function standBus(seconds) {
+  if (!table.length || root.classList.contains('driving')) return;
   const gap = scrollY - hand.soft;
   const jump = calm || !settled || Math.abs(gap) < 0.3 || Math.abs(gap) > innerHeight * 6;
   hand.soft = jump ? scrollY : hand.soft + gap * (1 - Math.exp(-seconds * SMOOTH));
@@ -211,7 +216,7 @@ function drive(now) {
   const speed = Math.abs(s - was);
   was = s;
   bounce = mix(bounce, clamp(speed / 6, 0, 1), 0.2);
-  const shake = calm || bounce < 0.01 ? 0 : Math.sin(now * 0.045) * 1.6 * bounce * (leaving ? 1 - along : 1);
+  const shake = calm || bounce < 0.01 ? 0 : Math.sin(time * 0.045) * 1.6 * bounce * (leaving ? 1 - along : 1);
   const frame = frameFor(x2 - x1, y2 - y1);
   bus.style.transform = `translate(${((x1 + x2) / 2).toFixed(1)}px, ${((y1 + y2) / 2 + pinned + shake).toFixed(1)}px)`;
   body.style.backgroundPosition = `${((frame % 8) / 7) * 100}% ${(Math.floor(frame / 8) / 7) * 100}%`;
@@ -224,13 +229,18 @@ function drive(now) {
   tell(s);
 }
 
-draw();
+/** Draws the road again, and moves the bus along with it before anyone sees. */
+const drawAgain = () => {
+  draw();
+  standBus(0);
+};
+drawAgain();
 root.dataset.road = 'drawn'; // The page's first script waits for this.
-new ResizeObserver(draw).observe(main);
-addEventListener('resize', draw);
+new ResizeObserver(drawAgain).observe(main);
+addEventListener('resize', drawAgain);
 document.fonts.ready.then(() => {
   shape = '';
-  draw();
+  drawAgain();
 });
 addEventListener('load', () => setTimeout(() => { settled = true; }, 300));
 if (document.readyState === 'complete') settled = true;

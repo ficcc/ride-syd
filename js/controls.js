@@ -36,7 +36,7 @@ stage.insertAdjacentHTML('beforeend', `
   </div>`);
 const who = $('who');
 // Everything but the city, for as long as someone is driving it.
-const behind = () => document.querySelectorAll('header, .hero, .route, .card, #ride + .stop, #credits, footer');
+const behind = () => document.querySelectorAll('header, .hero, .route, .card, #ride + .stop, #watch, #credits, footer');
 
 let place = 0; // How far through the last stop the page was, 0 to 1.
 const room = () => ride.offsetHeight - stage.offsetHeight;
