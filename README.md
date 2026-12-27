@@ -44,7 +44,7 @@ It's made to work for everyone:
 - **Light and dark.** It follows your device, and the button at the top changes it.
 - **Less motion.** If your device asks for less motion, the film waits for you and the traffic stands still.
 - **Keyboard, screen reader, high contrast and large text** are all catered for.
-- **Saving data.** The 3D city loads only if you scroll to it.
+- **Saving data.** If your browser is set to save data, the film waits for you, and the 3D city loads only when you scroll to it.
 - **No 3D, or no JavaScript?** Every word, picture and link is still there.
 
 **Privacy:** no cookies, no visitor counting, and nothing loaded from other websites. If you change between light and dark, your browser remembers it on your device only.

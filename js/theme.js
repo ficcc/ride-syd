@@ -19,11 +19,13 @@
   /** For the page's other scripts: used like the browser's own answer about dark mode. */
   window.darkTheme = theme;
 
+  // The page's own stylesheet, once: ones added later, by a translation tool say, can't be read.
+  for (const sheet of document.styleSheets) {
+    for (const rule of sheet.cssRules) if (rule.media && QUERY.test(rule.media.mediaText)) asWritten.set(rule, rule.media.mediaText);
+  }
+
   /** Everything written for a light or dark device now answers to the choice instead. */
   function dress() {
-    for (const sheet of document.styleSheets) {
-      for (const rule of sheet.cssRules) if (rule.media && QUERY.test(rule.media.mediaText)) asWritten.set(rule, rule.media.mediaText);
-    }
     for (const tag of document.querySelectorAll('source[media], meta[media]')) if (QUERY.test(tag.media)) asWritten.set(tag, tag.media);
     for (const [place, words] of asWritten) {
       const now = choice ? words.replace(QUERY, (_, mode) => (mode === choice ? '(min-width: 0px)' : '(max-width: 0px)')) : words;
